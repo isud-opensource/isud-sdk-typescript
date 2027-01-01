@@ -34,5 +34,5 @@ Object.defineProperty(exports, "parseRetryAfter", { enumerable: true, get: funct
 Object.defineProperty(exports, "exponentialBackoff", { enumerable: true, get: function () { return retry_js_1.exponentialBackoff; } });
 __exportStar(require("./helpers.js"), exports);
 /** SDK 版本号。 */
-exports.VERSION = "1.0.5";
+exports.VERSION = "1.1.0";
 //# sourceMappingURL=index.js.map

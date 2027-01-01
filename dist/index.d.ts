@@ -6,5 +6,5 @@ export type { ResponseMeta, EnvelopeLike } from "./errors.js";
 export { parseRetryAfter, exponentialBackoff } from "./retry.js";
 export * from "./helpers.js";
 /** SDK 版本号。 */
-export declare const VERSION = "1.0.5";
+export declare const VERSION = "1.1.0";
 //# sourceMappingURL=index.d.ts.map
