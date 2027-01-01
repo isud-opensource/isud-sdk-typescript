@@ -345,6 +345,14 @@ export class Client {
    * 图形检索：维也纳 VCL10 分类、关键词换码、分类树、以图搜图（读类 1 点）。
    * @param params 由 `mode` 决定的查询参数，返回 `data` 原始 JSON。
    */
+  /**
+   * 全球 28 法域商标全库检索（1.57 亿条，读类 1 点）。
+   * @param params q（必填）、field、office、status、owner、cls、limit、offset；返回 `data` 原始 JSON。
+   */
+  async queryGlobalTrademarks(params: Record<string, string | number | boolean | undefined> = {}): Promise<unknown> {
+    return this.request("GET", "/ip/trademark/global", { params });
+  }
+
   async queryVienna(params: Record<string, string | number | boolean | undefined> = {}): Promise<unknown> {
     return this.request("GET", "/ip/vienna/query", { params });
   }

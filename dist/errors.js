@@ -2,15 +2,23 @@
  * 异常体系 —— 错误码/HTTP 状态码到异常类的映射。
  * 与 Python SDK 严格对齐，见 SDK-DESIGN.md §3。
  */
+/** 构造一份空的响应元数据（未发生调用时的初始值）。 */
 export const emptyMeta = () => ({ idempotentReplay: false });
 /** 所有异常的基类。 */
 export class SdkError extends Error {
+    /** 业务错误码。 */
     code;
+    /** 本次调用的追踪 ID。 */
     requestId;
+    /** 针对该错误的改进建议。 */
     suggestion;
+    /** 该错误是否可重试。 */
     retryable;
+    /** 响应元数据（扣点 / 限流 / 追踪）。 */
     meta;
+    /** 对应的 HTTP 状态码。 */
     statusCode;
+    /** 创建异常实例。 */
     constructor(message, opts = {}) {
         super(message);
         this.name = new.target.name;
@@ -43,7 +51,9 @@ export class AuthenticationError extends SdkError {
 }
 /** 9002/9003 / 429 限流，携带 retryAfter 秒数。 */
 export class RateLimitError extends SdkError {
+    /** 建议的重试等待秒数（来自 Retry-After 头或信封）。 */
     retryAfter;
+    /** 创建限流异常。 */
     constructor(message, opts = {}) {
         super(message, { ...opts, defaultRetryable: true });
         this.retryAfter = opts.retryAfter;
@@ -98,6 +108,7 @@ export function raiseForEnvelope(env, ctx) {
         default: throw new ApiError(msg, common);
     }
 }
+/** 业务错误码到异常构造器的映射表。 */
 export const ERROR_CODE_MAP = {
     "8889": AuthenticationError,
     "9001": ValidationError,

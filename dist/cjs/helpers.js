@@ -9,6 +9,10 @@ const STATUS_ZH = {
     Filed: "已申请", Published: "已公布", Registered: "已注册",
     Expired: "已失效", Withdrawn: "已撤回", Refused: "已驳回", Opposed: "异议中",
 };
+/**
+ * 把毫秒时间戳格式化为 `YYYY-MM-DD`。
+ * @param ms 毫秒时间戳；为空或非法时返回 `"未知"`。
+ */
 function formatDateMs(ms) {
     if (!ms)
         return "未知";
@@ -17,6 +21,10 @@ function formatDateMs(ms) {
         ? "未知"
         : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
+/**
+ * 生成风险统计单行摘要（命中数 + 高/中/低风险分布）。
+ * @param data 检索结果；为空时返回 `"无结果"`。
+ */
 function riskSummary(data) {
     if (!data)
         return "无结果";
@@ -27,6 +35,11 @@ function riskSummary(data) {
         `低 ${data.lowRisk ?? 0}`,
     ].join(" | ");
 }
+/**
+ * 把检索结果排版成可读的多行文本（含法域、关键词、风险、结论、前 N 条记录）。
+ * @param data 检索结果；为空时返回占位提示。
+ * @param limit 最多展示的记录条数，默认 10。
+ */
 function formatSearchResult(data, limit = 10) {
     if (!data)
         return "（无结果）";
@@ -54,6 +67,11 @@ function csvCell(v) {
     const s = v == null ? "" : String(v);
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
+/**
+ * 把对象数组转成 CSV 文本（含 UTF-8 BOM，便于 Excel 打开中文）。
+ * @param rows 数据行；空数组返回空串。
+ * @param columns 指定列及顺序；省略时取第一行的键。
+ */
 function toCsv(rows, columns) {
     if (rows.length === 0)
         return "";

@@ -122,8 +122,9 @@ test("MCP health 走裸响应且 base URL 正确", async () => {
 test("四个数据能力端点走 GET 且参数透传", async () => {
   const cases: Array<[keyof Client, Record<string, string | number>, string]> = [
     ["queryVienna", { mode: "codes", q: "王冠" }, "/ip/vienna/query"],
+    ["queryGlobalTrademarks", { q: "APPLE", office: "US" }, "/ip/trademark/global"],
     ["queryGazette", { mode: "issues" }, "/ip/gazette/query"],
-    ["queryReview", { q: "华为", size: 1 }, "/ip/review/query"],
+    ["queryReview", { q: "华为", category: "opposition", size: 1 }, "/ip/review/query"],
     ["queryIpr", { mode: "stats" }, "/ip/ipr/query"],
   ];
   for (const [name, params, path] of cases) {

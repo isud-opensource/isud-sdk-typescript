@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/ip/trademark/global": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 全球 28 法域商标检索 */
+        get: operations["queryGlobalTrademarks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ip/trademark/search": {
         parameters: {
             query?: never;
@@ -199,8 +216,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * 评审文书（CNIPA 298 万）
-         * @description CNIPA 商标评审文书查询（298.2 万条，2016-2026）。mode=docs（默认）查文书明细：q=全文/案号/商标名关键词、type=文书类型
+         * 三类商标文书（CNIPA 405.2 万）
+         * @description CNIPA 三类商标文书查询（共 405.2 万条，2016-2026，支持 category 分类）。mode=docs（默认）查文书明细：q=全文/案号/商标名关键词、category=文书大类、type=文书类型
          *     （review_refuse 驳回复审/invalid 无效宣告/review_revoke 撤销复审/opposition 异议/notice）、law=法条key、year=年份、
          *     regNo/appNo 按商标注册号/申请号精确关联、full=1 返回全文、page/size 分页；mode=meta 取分面统计（类型/法条/年份分布）。
          *     返回案号、标题、商标名、当事人、决定日期、适用法条、结论句与官方原文链接。data 为上游原始 JSON。读类，1 点/次。
@@ -862,6 +879,43 @@ export interface operations {
             };
         };
     };
+    queryGlobalTrademarks: {
+        parameters: {
+            query?: {
+                /** @description 检索词（需含文字或数字） */
+                q: string;
+                /** @description 检索模式 */
+                field?: "approx" | "exact" | "hom2" | "appno" | "applicant" | "agent" | "goods";
+                /** @description 法域代码，逗号分隔，如 CN,US,WO */
+                office?: string;
+                /** @description 法律状态过滤 */
+                status?: string;
+                /** @description 权利人子串过滤 */
+                owner?: string;
+                /** @description 尼斯类别 1-45 */
+                cls?: number;
+                /** @description 每页条数 */
+                limit?: number;
+                /** @description 翻页偏移 */
+                offset?: number;
+            };
+        };
+        responses: {
+            /** @description 全球商标检索结果（data 为上游原始 JSON） */
+            200: {
+                content: {
+                    "application/json": {
+                        schema: {
+                            allOf: [
+                                { "$ref": "#/components/schemas/Envelope" },
+                                { type: "object", properties: { data: { type: "object", "additionalProperties": true } } }
+                            ];
+                        };
+                    };
+                };
+            };
+        };
+    };
     queryVienna: {
         parameters: {
             query?: {
@@ -975,7 +1029,9 @@ export interface operations {
                 mode?: "docs" | "meta";
                 /** @description 全文/案号/商标名关键词，如 华为 */
                 q?: string;
-                /** @description 文书类型，如 invalid / review_refuse */
+                /** @description 文书大类：review 商标评审文书 / opposition 异议决定书 / registration 注册审查决定文书 */
+                category?: "review" | "opposition" | "registration";
+                /** @description 文书类型，如 opposition_dec / registration_dec / review_refuse / invalid */
                 type?: string;
                 /** @description 法条key（来自 meta），如 商标法|三十 */
                 law?: string;
